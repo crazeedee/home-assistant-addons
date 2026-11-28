@@ -1,0 +1,37 @@
+configuration:
+  temp_unit:
+    name: Temperature unit
+    description: Show temperatures in Celsius (C) or Fahrenheit (F).
+  switch_duration:
+    name: Seconds per screen
+    description: How long each screen stays on before the next one is shown (5-300).
+  screen_hastatus:
+    name: HA status screen
+    description: Available updates and date of the last backup.
+  screen_clock:
+    name: Clock screen
+    description: Date and time.
+  screen_cpu:
+    name: CPU screen
+    description: CPU usage and temperature.
+  screen_storage:
+    name: Storage screen
+    description: Used and total disk space.
+  screen_ram:
+    name: Memory screen
+    description: Used and total RAM.
+  screen_temp:
+    name: Temperature screen
+    description: Large CPU temperature with status.
+  screen_fan:
+    name: Fan screen
+    description: Fan speed and PWM (Raspberry Pi 5 fan).
+  screen_ip:
+    name: Network screen
+    description: IP address and connection status.
+  debug_logging:
+    name: Debug logging
+    description: Write detailed logs for troubleshooting.
+  display_rotation:
+    name: Display rotation
+    description: Turn the display upside down (180) if the case is mounted that way.

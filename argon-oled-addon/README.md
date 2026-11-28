@@ -98,7 +98,14 @@ Example configuration:
 ```yaml
 temp_unit: C
 switch_duration: 30
-screen_list: "hastatus clock cpu storage ram temp fan ip"
+screen_hastatus: true
+screen_clock: true
+screen_cpu: true
+screen_storage: true
+screen_ram: true
+screen_temp: true
+screen_fan: false
+screen_ip: true
 debug_logging: false
 display_rotation: "0"
 ```
@@ -120,23 +127,22 @@ Range: 5-300 seconds
 
 Default: `30`
 
-### Option: `screen_list`
+### Options: `screen_*`
 
-Space-separated list of screens to display in rotation.
+One switch per screen. Switched-on screens are shown in rotation in this order:
 
-Available screens:
-- `clock` - Date and time with 7-segment digits
-- `cpu` - CPU usage and temperature with progress bars
-- `ram` - Memory usage statistics with progress bar
-- `storage` - Disk space information with progress bar
-- `temp` - Large temperature display with status classification
-- `fan` - Fan RPM and PWM duty cycle (Raspberry Pi 5 native fan)
-- `ip` - Network IP address with connection status
-- `hastatus` - HA system status (updates, backups)
+| Option | Screen | Default |
+|---|---|---|
+| `screen_hastatus` | HA system status (updates, backups) | on |
+| `screen_clock` | Date and time with 7-segment digits | on |
+| `screen_cpu` | CPU usage and temperature | on |
+| `screen_storage` | Disk space | on |
+| `screen_ram` | Memory usage | on |
+| `screen_temp` | Large temperature display with status | on |
+| `screen_fan` | Fan RPM and PWM (Raspberry Pi 5 native fan) | off |
+| `screen_ip` | IP address and connection status | on |
 
-Example: `"clock cpu ram fan hastatus"`
-
-Default: `"hastatus clock cpu storage ram temp ip"`
+If every screen is switched off, the clock is shown.
 
 ### Option: `debug_logging`
 
@@ -197,7 +203,7 @@ python3 argon-oled-addon/tools/preview.py --rotation 180
 
 - Restart the add-on
 - Check your configuration settings
-- Verify the screen_list contains valid screen names
+- Check which `screen_*` switches are on
 
 ### Temperature showing incorrect values
 

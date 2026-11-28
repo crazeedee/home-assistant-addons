@@ -38,7 +38,7 @@ reboot
 2. Adjust settings:
    - **temp_unit**: `C` or `F`
    - **switch_duration**: `30` (seconds)
-   - **screen_list**: `"clock cpu ram temp ip"`
+   - **screen_…** switches: turn off the screens you don't want
 3. Click **Save**
 
 ### 5. Start
@@ -83,29 +83,19 @@ i2cdetect -y 1
 ```yaml
 temp_unit: C
 switch_duration: 30
-screen_list: "hastatus clock cpu storage ram temp ip"
+screen_hastatus: true
+screen_clock: true
+screen_cpu: true
+screen_storage: true
+screen_ram: true
+screen_temp: true
+screen_fan: false
+screen_ip: true
 ```
 
-## Available Screens
+## Choosing Screens
 
-- `clock` - Date and time
-- `cpu` - CPU usage and temperature
-- `ram` - Memory usage
-- `storage` - Disk usage
-- `temp` - Temperature (large)
-- `ip` - IP address
-
-## Customizing Screen List
-
-Show only specific screens:
-```yaml
-screen_list: "clock cpu temp"
-```
-
-Change order:
-```yaml
-screen_list: "ip clock cpu"
-```
+Each screen has its own on/off switch in the **Configuration** tab (`screen_hastatus`, `screen_clock`, `screen_cpu`, `screen_storage`, `screen_ram`, `screen_temp`, `screen_fan`, `screen_ip`). Only switched-on screens are shown.
 
 ## Troubleshooting
 
@@ -133,7 +123,7 @@ Adjust switch_duration (5-300 seconds)
 
 ## Next Steps
 
-- Customize screen_list to your preference
+- Switch off the screens you don't need
 - Adjust switch_duration for optimal viewing
 - Enable "Start on boot" for automatic startup
 - Consider creating a dashboard card to control settings

@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.21.0] - 2026-11-28
+
+### Changed
+- Screens are now chosen with one on/off switch per screen (`screen_hastatus`, `screen_clock`, `screen_cpu`, `screen_storage`, `screen_ram`, `screen_temp`, `screen_fan`, `screen_ip`) instead of the free-text `screen_list`
+- If every screen is off, the clock is shown
+
+### Added
+- English and German names and descriptions for all options in the Home Assistant UI
+
 ## [1.20.0] - 2026-11-28
 
 ### Removed
