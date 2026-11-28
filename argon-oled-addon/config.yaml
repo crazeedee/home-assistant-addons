@@ -1,5 +1,5 @@
 name: Argon ONE OLED Display
-version: 1.21.0
+version: 1.22.0
 slug: argon_one_oled_display_v5
 description: Display system information on Argon ONE OLED screen
 url: https://github.com/crazeedee/home-assistant-addons/tree/main/argon-oled-addon
@@ -48,26 +48,28 @@ devices:
 options:
   temp_unit: C
   switch_duration: 30
-  screen_hastatus: true
-  screen_clock: true
-  screen_cpu: true
-  screen_storage: true
-  screen_ram: true
-  screen_temp: true
-  screen_fan: false
-  screen_ip: true
-  debug_logging: false
   display_rotation: "0"
+  debug_logging: false
+  screens:
+    hastatus: true
+    clock: true
+    cpu: true
+    storage: true
+    ram: true
+    temp: true
+    fan: false
+    ip: true
 schema:
   temp_unit: list(C|F)
   switch_duration: int(5,300)
-  screen_hastatus: bool
-  screen_clock: bool
-  screen_cpu: bool
-  screen_storage: bool
-  screen_ram: bool
-  screen_temp: bool
-  screen_fan: bool
-  screen_ip: bool
-  debug_logging: bool
   display_rotation: list(0|180)
+  debug_logging: bool
+  screens:
+    hastatus: bool
+    clock: bool
+    cpu: bool
+    storage: bool
+    ram: bool
+    temp: bool
+    fan: bool
+    ip: bool

@@ -5,33 +5,37 @@ configuration:
   switch_duration:
     name: Seconds per screen
     description: How long each screen stays on before the next one is shown (5-300).
-  screen_hastatus:
-    name: HA status screen
-    description: Available updates and date of the last backup.
-  screen_clock:
-    name: Clock screen
-    description: Date and time.
-  screen_cpu:
-    name: CPU screen
-    description: CPU usage and temperature.
-  screen_storage:
-    name: Storage screen
-    description: Used and total disk space.
-  screen_ram:
-    name: Memory screen
-    description: Used and total RAM.
-  screen_temp:
-    name: Temperature screen
-    description: Large CPU temperature with status.
-  screen_fan:
-    name: Fan screen
-    description: Fan speed and PWM (Raspberry Pi 5 fan).
-  screen_ip:
-    name: Network screen
-    description: IP address and connection status.
+  display_rotation:
+    name: Display rotation
+    description: Set to 180 if the case is mounted upside down.
   debug_logging:
     name: Debug logging
     description: Write detailed logs for troubleshooting.
-  display_rotation:
-    name: Display rotation
-    description: Turn the display upside down (180) if the case is mounted that way.
+  screens:
+    name: Screens
+    description: Which screens are shown in rotation. Preview images of every screen are in the Documentation tab.
+    fields:
+      hastatus:
+        name: HA status
+        description: Available updates and date of the last backup.
+      clock:
+        name: Clock
+        description: Date and large 7-segment time.
+      cpu:
+        name: CPU
+        description: Usage and temperature as bars.
+      storage:
+        name: Storage
+        description: Used and total disk space.
+      ram:
+        name: Memory
+        description: Used and total RAM.
+      temp:
+        name: Temperature
+        description: Large CPU temperature with status (normal, warm, hot).
+      fan:
+        name: Fan
+        description: Speed and power of the Raspberry Pi 5 fan.
+      ip:
+        name: Network
+        description: IP address and connection status.

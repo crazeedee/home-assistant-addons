@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.22.0] - 2026-11-28
+
+### Changed
+- Screen switches are grouped in a collapsible **Screens** section (`screens.hastatus`, `screens.clock`, …) instead of eight top-level `screen_*` options
+- Shorter option names in the UI; display rotation now comes before debug logging
+
+### Added
+- Documentation tab (`DOCS.md`) with a preview image of every screen, the button actions and troubleshooting tips
+- Preview images in `images/screens/`, generated with `tools/preview.py` at a fixed sample time
+
+### Moved
+- Developer notes from `DOCS.md` to `DEVELOPMENT.md`
+
 ## [1.21.0] - 2026-11-28
 
 ### Changed
