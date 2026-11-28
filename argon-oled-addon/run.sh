@@ -9,7 +9,18 @@ bashio::log.info "Starting Argon ONE OLED Display Add-on..."
 # Parse configuration
 TEMP_UNIT=$(bashio::config 'temp_unit')
 SWITCH_DURATION=$(bashio::config 'switch_duration')
-SCREEN_LIST=$(bashio::config 'screen_list')
+# Build the screen rotation from the per-screen switches (fixed order)
+SCREEN_LIST=""
+for screen in hastatus clock cpu storage ram temp fan ip; do
+    if bashio::config.true "screen_${screen}"; then
+        SCREEN_LIST="${SCREEN_LIST} ${screen}"
+    fi
+done
+SCREEN_LIST="${SCREEN_LIST# }"
+if [ -z "${SCREEN_LIST}" ]; then
+    bashio::log.warning "All screens are switched off, showing the clock"
+    SCREEN_LIST="clock"
+fi
 DEBUG_LOGGING=$(bashio::config 'debug_logging')
 DISPLAY_ROTATION=$(bashio::config 'display_rotation')
 
