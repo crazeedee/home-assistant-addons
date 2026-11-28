@@ -1,154 +1,45 @@
-# Argon ONE OLED Home Assistant Add-on
+# Argon ONE OLED Display
 
-This is a Home Assistant add-on for the Argon ONE case OLED display.
+Zeigt Systeminfos im Wechsel auf dem 128×64-OLED des Argon ONE V5. Alle Einstellungen findest du im Reiter **Konfiguration**.
 
-## Development
+## Anzeigen
 
-### Building locally
+Unter **Anzeigen** schaltest du jede Anzeige einzeln an oder aus. Die eingeschalteten Anzeigen laufen in dieser Reihenfolge durch. Die Bilder zeigen Beispielwerte.
 
-```bash
-docker build -t argon-oled-test .
-```
+| Schalter | Vorschau | Inhalt |
+|---|---|---|
+| **HA-Status** | ![HA-Status](https://raw.githubusercontent.com/crazeedee/home-assistant-addons/main/argon-oled-addon/images/screens/hastatus.png) | Verfügbare Updates und Datum des letzten Backups |
+| **Uhr** | ![Uhr](https://raw.githubusercontent.com/crazeedee/home-assistant-addons/main/argon-oled-addon/images/screens/clock.png) | Datum und Uhrzeit |
+| **CPU** | ![CPU](https://raw.githubusercontent.com/crazeedee/home-assistant-addons/main/argon-oled-addon/images/screens/cpu.png) | Auslastung und Temperatur |
+| **Speicherplatz** | ![Speicherplatz](https://raw.githubusercontent.com/crazeedee/home-assistant-addons/main/argon-oled-addon/images/screens/storage.png) | Belegter und gesamter Speicherplatz |
+| **Arbeitsspeicher** | ![Arbeitsspeicher](https://raw.githubusercontent.com/crazeedee/home-assistant-addons/main/argon-oled-addon/images/screens/ram.png) | Belegter und gesamter RAM |
+| **Temperatur** | ![Temperatur](https://raw.githubusercontent.com/crazeedee/home-assistant-addons/main/argon-oled-addon/images/screens/temp.png) | CPU-Temperatur mit Status Normal, Warm oder Heiß |
+| **Lüfter** | ![Lüfter](https://raw.githubusercontent.com/crazeedee/home-assistant-addons/main/argon-oled-addon/images/screens/fan.png) | Drehzahl und Leistung des Pi-5-Lüfters (standardmäßig aus) |
+| **Netzwerk** | ![Netzwerk](https://raw.githubusercontent.com/crazeedee/home-assistant-addons/main/argon-oled-addon/images/screens/ip.png) | IP-Adresse und Verbindungsstatus |
 
-### Testing
+Sind alle Anzeigen aus, zeigt das Display die Uhr.
 
-```bash
-docker run --rm -it \
-  --device /dev/i2c-1 \
-  -e TEMP_UNIT=C \
-  -e SWITCH_DURATION=30 \
-  -e SCREEN_LIST="clock cpu ram" \
-  argon-oled-test
-```
+## Weitere Einstellungen
 
-### Debugging
+| Einstellung | Bedeutung | Standard |
+|---|---|---|
+| **Temperatureinheit** | `C` oder `F` | `C` |
+| **Sekunden pro Anzeige** | Wie lange jede Anzeige stehen bleibt (5 bis 300) | `30` |
+| **Display-Drehung** | `180`, wenn das Gehäuse auf dem Kopf eingebaut ist | `0` |
+| **Debug-Logging** | Ausführliche Logs zur Fehlersuche | aus |
 
-To debug the Python script:
+## Taster am Gehäuse
 
-```bash
-python3 argon_oled.py
-```
+| Aktion | Wirkung |
+|---|---|
+| Einmal drücken | Nächste Anzeige |
+| Zweimal drücken | Vorherige Anzeige |
+| 6 Sekunden halten | Erste Anzeige |
+| 10 Sekunden halten | Neustart (mit 5 Sekunden Countdown zum Abbrechen) |
+| 15 Sekunden halten | Herunterfahren (mit 5 Sekunden Countdown zum Abbrechen) |
 
-Make sure to set environment variables before running:
+## Probleme
 
-```bash
-export TEMP_UNIT=C
-export SWITCH_DURATION=30
-export SCREEN_LIST="clock cpu ram"
-export DEBUG_LOGGING=true
-export ADDON_VERSION=1.15.0
-export SUPERVISOR_TOKEN=your_token_here
-python3 argon_oled.py
-```
-
-For unit testing without hardware:
-
-```bash
-# Test a specific module
-python -m unittest tests.test_system_info -v
-
-# Test all modules
-python -m unittest discover -s tests -v
-```
-
-## Project Structure
-
-```
-.
-├── argon_oled.py          # Main orchestrator (538 lines)
-├── system_info.py         # System metrics collection module
-├── supervisor_api.py      # Home Assistant Supervisor API client
-├── screens.py             # Screen rendering module (all draw methods)
-├── run.sh                 # Entry point script
-├── Dockerfile             # Docker build configuration
-├── config.yaml            # Add-on configuration
-├── build.yaml             # Build configuration for multiple architectures
-├── apparmor.txt           # AppArmor security profile
-├── README.md              # User documentation
-├── CHANGELOG.md           # Version history
-├── DOCS.md                # This file
-├── LICENSE                # License information
-└── tests/                 # Unit test suite
-    ├── test_system_info.py
-    ├── test_supervisor_api.py
-    ├── test_screens.py
-    ├── run_tests.sh
-    └── README_TESTING.md
-```
-
-## Modular Architecture
-
-The addon uses a modular design:
-
-- **argon_oled.py** - Main entry point, handles:
-  - Screen rotation logic
-  - Button monitoring (GPIO)
-  - Power management (reboot/shutdown)
-  
-- **system_info.py** - System metrics:
-  - CPU usage and temperature
-  - Memory usage (used, total, percentage)
-  - Disk usage (used, total, percentage)
-  
-- **supervisor_api.py** - HA integration:
-  - IP address detection
-  - System status (updates, backups)
-  - Host reboot/shutdown commands
-  
-- **screens.py** - All rendering logic:
-  - 8 different screen types
-  - Progress bar rendering with custom units
-  - 7-segment digit drawing
-
-## Testing
-
-The addon includes comprehensive unit tests:
-
-```bash
-# Run all tests
-cd tests
-./run_tests.sh
-
-# Or use Python directly
-cd argon-oled-addon
-python -m unittest discover -s tests -v
-```
-
-Tests cover:
-- System information collection
-- Supervisor API interactions
-- Screen rendering logic
-- Error handling and edge cases
-
-Tests are hardware-independent using mocks, allowing development on Windows, Linux, or Mac without physical Raspberry Pi or OLED display.
-
-## Configuration Options
-
-See README.md for detailed configuration options.
-
-## Development Workflow
-
-1. Make code changes
-2. Run unit tests: `python -m unittest discover -s tests -v`
-3. Test locally with Docker (optional)
-4. Update CHANGELOG.md and version in config.yaml
-5. Commit and push changes
-
-## Contributing
-
-Contributions are welcome! Please:
-
-1. Fork the repository
-2. Create a feature branch
-3. Add/update unit tests for your changes
-4. Ensure all tests pass
-5. Update documentation (README.md, CHANGELOG.md)
-6. Submit a Pull Request
-
-### Code Style
-
-- Follow PEP 8 guidelines
-- Use descriptive variable names
-- Add docstrings to functions and classes
-- Keep functions focused and modular
-- Write unit tests for new features
+- **Display bleibt dunkel:** I2C muss auf dem Raspberry Pi aktiviert sein. Das Log des Add-ons zeigt, welche I2C-Geräte gefunden wurden.
+- **Lüfter zeigt „No Tach Signal“:** Der Lüfter liefert keine Drehzahl. Schalte die Anzeige dann aus.
+- Mehr Details stehen im [README](https://github.com/crazeedee/home-assistant-addons/tree/main/argon-oled-addon).

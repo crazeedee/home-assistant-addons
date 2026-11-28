@@ -38,7 +38,7 @@ reboot
 2. Adjust settings:
    - **temp_unit**: `C` or `F`
    - **switch_duration**: `30` (seconds)
-   - **screen_…** switches: turn off the screens you don't want
+   - **Screens** section: turn off the screens you don't want
 3. Click **Save**
 
 ### 5. Start
@@ -83,19 +83,20 @@ i2cdetect -y 1
 ```yaml
 temp_unit: C
 switch_duration: 30
-screen_hastatus: true
-screen_clock: true
-screen_cpu: true
-screen_storage: true
-screen_ram: true
-screen_temp: true
-screen_fan: false
-screen_ip: true
+screens:
+  hastatus: true
+  clock: true
+  cpu: true
+  storage: true
+  ram: true
+  temp: true
+  fan: false
+  ip: true
 ```
 
 ## Choosing Screens
 
-Each screen has its own on/off switch in the **Configuration** tab (`screen_hastatus`, `screen_clock`, `screen_cpu`, `screen_storage`, `screen_ram`, `screen_temp`, `screen_fan`, `screen_ip`). Only switched-on screens are shown.
+Each screen has its own on/off switch in the **Screens** section of the **Configuration** tab. Only switched-on screens are shown. The **Documentation** tab shows a preview image of every screen.
 
 ## Troubleshooting
 
@@ -117,7 +118,7 @@ Adjust switch_duration (5-300 seconds)
 ## Support
 
 - Check README.md for detailed documentation
-- Check DOCS.md for development information
+- Check DEVELOPMENT.md for development information
 - Review logs in Home Assistant
 - GitHub Issues: [Your Repository URL]
 

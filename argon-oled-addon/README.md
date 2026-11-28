@@ -98,14 +98,15 @@ Example configuration:
 ```yaml
 temp_unit: C
 switch_duration: 30
-screen_hastatus: true
-screen_clock: true
-screen_cpu: true
-screen_storage: true
-screen_ram: true
-screen_temp: true
-screen_fan: false
-screen_ip: true
+screens:
+  hastatus: true
+  clock: true
+  cpu: true
+  storage: true
+  ram: true
+  temp: true
+  fan: false
+  ip: true
 debug_logging: false
 display_rotation: "0"
 ```
@@ -127,20 +128,20 @@ Range: 5-300 seconds
 
 Default: `30`
 
-### Options: `screen_*`
+### Option: `screens`
 
-One switch per screen. Switched-on screens are shown in rotation in this order:
+A collapsible section with one switch per screen. Switched-on screens are shown in rotation in this order (preview images are in the add-on's Documentation tab):
 
 | Option | Screen | Default |
 |---|---|---|
-| `screen_hastatus` | HA system status (updates, backups) | on |
-| `screen_clock` | Date and time with 7-segment digits | on |
-| `screen_cpu` | CPU usage and temperature | on |
-| `screen_storage` | Disk space | on |
-| `screen_ram` | Memory usage | on |
-| `screen_temp` | Large temperature display with status | on |
-| `screen_fan` | Fan RPM and PWM (Raspberry Pi 5 native fan) | off |
-| `screen_ip` | IP address and connection status | on |
+| `hastatus` | HA system status (updates, backups) | on |
+| `clock` | Date and time with 7-segment digits | on |
+| `cpu` | CPU usage and temperature | on |
+| `storage` | Disk space | on |
+| `ram` | Memory usage | on |
+| `temp` | Large temperature display with status | on |
+| `fan` | Fan RPM and PWM (Raspberry Pi 5 native fan) | off |
+| `ip` | IP address and connection status | on |
 
 If every screen is switched off, the clock is shown.
 
@@ -203,7 +204,7 @@ python3 argon-oled-addon/tools/preview.py --rotation 180
 
 - Restart the add-on
 - Check your configuration settings
-- Check which `screen_*` switches are on
+- Check which switches under `screens` are on
 
 ### Temperature showing incorrect values
 
