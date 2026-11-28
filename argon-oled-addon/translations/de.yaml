@@ -5,33 +5,37 @@ configuration:
   switch_duration:
     name: Sekunden pro Anzeige
     description: Wie lange jede Anzeige stehen bleibt, bevor die nächste kommt (5-300).
-  screen_hastatus:
-    name: Anzeige HA-Status
-    description: Verfügbare Updates und Datum des letzten Backups.
-  screen_clock:
-    name: Anzeige Uhr
-    description: Datum und Uhrzeit.
-  screen_cpu:
-    name: Anzeige CPU
-    description: CPU-Auslastung und Temperatur.
-  screen_storage:
-    name: Anzeige Speicher
-    description: Belegter und gesamter Speicherplatz.
-  screen_ram:
-    name: Anzeige Arbeitsspeicher
-    description: Belegter und gesamter RAM.
-  screen_temp:
-    name: Anzeige Temperatur
-    description: Große CPU-Temperatur mit Status.
-  screen_fan:
-    name: Anzeige Lüfter
-    description: Lüfterdrehzahl und PWM (Raspberry-Pi-5-Lüfter).
-  screen_ip:
-    name: Anzeige Netzwerk
-    description: IP-Adresse und Verbindungsstatus.
+  display_rotation:
+    name: Display-Drehung
+    description: Auf 180 stellen, wenn das Gehäuse auf dem Kopf eingebaut ist.
   debug_logging:
     name: Debug-Logging
     description: Ausführliche Logs zur Fehlersuche schreiben.
-  display_rotation:
-    name: Display-Drehung
-    description: Display auf den Kopf stellen (180), wenn das Gehäuse so eingebaut ist.
+  screens:
+    name: Anzeigen
+    description: Welche Anzeigen im Wechsel erscheinen. Vorschaubilder aller Anzeigen findest du im Reiter Dokumentation.
+    fields:
+      hastatus:
+        name: HA-Status
+        description: Verfügbare Updates und Datum des letzten Backups.
+      clock:
+        name: Uhr
+        description: Datum und große Uhrzeit in Segmentziffern.
+      cpu:
+        name: CPU
+        description: Auslastung und Temperatur als Balken.
+      storage:
+        name: Speicherplatz
+        description: Belegter und gesamter Speicherplatz.
+      ram:
+        name: Arbeitsspeicher
+        description: Belegter und gesamter RAM.
+      temp:
+        name: Temperatur
+        description: Große CPU-Temperatur mit Status (Normal, Warm, Heiß).
+      fan:
+        name: Lüfter
+        description: Drehzahl und Leistung des Raspberry-Pi-5-Lüfters.
+      ip:
+        name: Netzwerk
+        description: IP-Adresse und Verbindungsstatus.

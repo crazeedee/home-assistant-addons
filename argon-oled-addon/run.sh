@@ -12,7 +12,7 @@ SWITCH_DURATION=$(bashio::config 'switch_duration')
 # Build the screen rotation from the per-screen switches (fixed order)
 SCREEN_LIST=""
 for screen in hastatus clock cpu storage ram temp fan ip; do
-    if bashio::config.true "screen_${screen}"; then
+    if bashio::config.true "screens.${screen}"; then
         SCREEN_LIST="${SCREEN_LIST} ${screen}"
     fi
 done

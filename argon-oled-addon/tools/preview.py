@@ -13,6 +13,7 @@ screen scaled up (default 4x) plus one overview sheet with all screens.
 import argparse
 import os
 import sys
+from datetime import datetime
 from unittest.mock import patch
 
 ADDON_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -27,6 +28,13 @@ FONT_PATH = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 SCREENS = ["hastatus", "clock", "cpu", "storage", "ram", "temp", "fan", "ip"]
 PIXEL_ON = (235, 245, 255)   # bluish white, like the real panel
 PIXEL_OFF = (8, 8, 12)
+
+
+class FixedDatetime(datetime):
+    """Fixed clock so preview images don't change on every run"""
+    @classmethod
+    def now(cls, tz=None):
+        return cls(2026, 11, 28, 12, 34, 56, tzinfo=tz)
 
 
 class FakeSystemInfo:
@@ -70,7 +78,7 @@ def render_all(rotation, scale, dejavu=False):
         "ip": lambda: renderer.draw_ip(supervisor),
     }
     frames = {}
-    with patch("time.sleep"):
+    with patch("time.sleep"), patch("screens.datetime", FixedDatetime):
         for name in SCREENS:
             calls[name]()
             frames[name] = to_panel(device.image.copy(), scale)
