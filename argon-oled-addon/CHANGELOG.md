@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.19.0] - 2026-11-28
+
+### Fixed
+- Clock and fan headers showed an empty box instead of an icon; they now use small drawn pixel icons
+- Small, medium and large text were all the same size because the image ships no TrueType font; Pillow's built-in font is now loaded at three sizes
+- Temperature, IP address and status texts are centred properly
+- Power screens (reboot/shutdown) are centred and fall back to a smaller font when a title is too wide
+
 ## [1.18.0] - 2026-11-28
 
 ### Added

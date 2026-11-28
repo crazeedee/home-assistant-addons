@@ -8,7 +8,6 @@ screen scaled up (default 4x) plus one overview sheet with all screens.
     pip install pillow qrcode luma.oled
     python3 tools/preview.py                 # -> preview/
     python3 tools/preview.py --rotation 180 --scale 6 --out /tmp/oled
-    python3 tools/preview.py --default-font   # look without the DejaVu font
 """
 
 import argparse
@@ -21,7 +20,7 @@ sys.path.insert(0, ADDON_DIR)
 
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 from luma.core.device import dummy  # noqa: E402
-from screens import ScreenRenderer  # noqa: E402
+from screens import ScreenRenderer, load_fonts  # noqa: E402
 
 WIDTH, HEIGHT = 128, 64
 FONT_PATH = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
@@ -45,16 +44,8 @@ class FakeSupervisorAPI:
         return {'updates': 2, 'repairs': 0, 'last_backup': '2026-11-27T03:00:00+00:00', 'backup_state': 'OK'}
 
 
-def load_fonts(use_default=False):
-    if use_default:
-        default = ImageFont.load_default()
-        return {'small': default, 'medium': default, 'large': default}
-    try:
-        return {size: ImageFont.truetype(FONT_PATH, px) for size, px in
-                (('small', 10), ('medium', 14), ('large', 20))}
-    except OSError:
-        default = ImageFont.load_default()
-        return {'small': default, 'medium': default, 'large': default}
+def preview_fonts(dejavu=False):
+    return load_fonts(FONT_PATH if dejavu else None)
 
 
 def load_logo():
@@ -74,9 +65,9 @@ def to_panel(img, scale):
     return out.resize((WIDTH * scale, HEIGHT * scale), Image.Resampling.NEAREST)
 
 
-def render_all(rotation, scale, default_font=False):
+def render_all(rotation, scale, dejavu=False):
     device = dummy(width=WIDTH, height=HEIGHT, rotate=2 if rotation == 180 else 0, mode="1")
-    renderer = ScreenRenderer(device, load_fonts(default_font), temp_unit="C", logo_image=load_logo())
+    renderer = ScreenRenderer(device, preview_fonts(dejavu), temp_unit="C", logo_image=load_logo())
     system_info, supervisor = FakeSystemInfo(), FakeSupervisorAPI()
     calls = {
         "logo": renderer.draw_logo,
@@ -89,7 +80,7 @@ def render_all(rotation, scale, default_font=False):
         "temp": lambda: renderer.draw_temp(system_info),
         "fan": lambda: renderer.draw_fan(system_info),
         "ip": lambda: renderer.draw_ip(supervisor),
-        "credits": lambda: renderer.draw_credits(version="1.18.0"),
+        "credits": lambda: renderer.draw_credits(version="1.19.0"),
     }
     frames = {}
     with patch("time.sleep"):
@@ -122,12 +113,12 @@ def main():
     parser.add_argument("--out", default=os.path.join(ADDON_DIR, "preview"))
     parser.add_argument("--scale", type=int, default=4)
     parser.add_argument("--rotation", type=int, choices=(0, 180), default=0)
-    parser.add_argument("--default-font", action="store_true",
-                        help="use PIL's built-in font, as the add-on does when DejaVu is missing")
+    parser.add_argument("--dejavu", action="store_true",
+                        help="render with DejaVu Sans instead of the built-in font the add-on uses")
     args = parser.parse_args()
 
     os.makedirs(args.out, exist_ok=True)
-    frames = render_all(args.rotation, args.scale, args.default_font)
+    frames = render_all(args.rotation, args.scale, args.dejavu)
     for name, img in frames.items():
         img.save(os.path.join(args.out, f"{name}.png"))
     overview(frames, args.scale).save(os.path.join(args.out, "overview.png"))
