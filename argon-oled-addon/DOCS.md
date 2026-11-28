@@ -8,14 +8,14 @@ Unter **Anzeigen** schaltest du jede Anzeige einzeln an oder aus. Die eingeschal
 
 | Schalter | Vorschau | Inhalt |
 |---|---|---|
-| **HA-Status** | ![HA-Status](https://raw.githubusercontent.com/crazeedee/home-assistant-addons/main/argon-oled-addon/images/screens/hastatus.png) | Verfügbare Updates und Datum des letzten Backups |
-| **Uhr** | ![Uhr](https://raw.githubusercontent.com/crazeedee/home-assistant-addons/main/argon-oled-addon/images/screens/clock.png) | Datum und Uhrzeit |
-| **CPU** | ![CPU](https://raw.githubusercontent.com/crazeedee/home-assistant-addons/main/argon-oled-addon/images/screens/cpu.png) | Auslastung und Temperatur |
-| **Speicherplatz** | ![Speicherplatz](https://raw.githubusercontent.com/crazeedee/home-assistant-addons/main/argon-oled-addon/images/screens/storage.png) | Belegter und gesamter Speicherplatz |
-| **Arbeitsspeicher** | ![Arbeitsspeicher](https://raw.githubusercontent.com/crazeedee/home-assistant-addons/main/argon-oled-addon/images/screens/ram.png) | Belegter und gesamter RAM |
-| **Temperatur** | ![Temperatur](https://raw.githubusercontent.com/crazeedee/home-assistant-addons/main/argon-oled-addon/images/screens/temp.png) | CPU-Temperatur mit Status Normal, Warm oder Heiß |
-| **Lüfter** | ![Lüfter](https://raw.githubusercontent.com/crazeedee/home-assistant-addons/main/argon-oled-addon/images/screens/fan.png) | Drehzahl und Leistung des Pi-5-Lüfters (standardmäßig aus) |
-| **Netzwerk** | ![Netzwerk](https://raw.githubusercontent.com/crazeedee/home-assistant-addons/main/argon-oled-addon/images/screens/ip.png) | IP-Adresse und Verbindungsstatus |
+| **HA-Status** | <img src="https://raw.githubusercontent.com/crazeedee/home-assistant-addons/main/argon-oled-addon/images/screens/hastatus.png" alt="HA-Status" width="128" height="64"> | Verfügbare Updates und Datum des letzten Backups |
+| **Uhr** | <img src="https://raw.githubusercontent.com/crazeedee/home-assistant-addons/main/argon-oled-addon/images/screens/clock.png" alt="Uhr" width="128" height="64"> | Datum und Uhrzeit |
+| **CPU** | <img src="https://raw.githubusercontent.com/crazeedee/home-assistant-addons/main/argon-oled-addon/images/screens/cpu.png" alt="CPU" width="128" height="64"> | Auslastung und Temperatur |
+| **Speicherplatz** | <img src="https://raw.githubusercontent.com/crazeedee/home-assistant-addons/main/argon-oled-addon/images/screens/storage.png" alt="Speicherplatz" width="128" height="64"> | Belegter und gesamter Speicherplatz |
+| **Arbeitsspeicher** | <img src="https://raw.githubusercontent.com/crazeedee/home-assistant-addons/main/argon-oled-addon/images/screens/ram.png" alt="Arbeitsspeicher" width="128" height="64"> | Belegter und gesamter RAM |
+| **Temperatur** | <img src="https://raw.githubusercontent.com/crazeedee/home-assistant-addons/main/argon-oled-addon/images/screens/temp.png" alt="Temperatur" width="128" height="64"> | CPU-Temperatur mit Status Normal, Warm oder Heiß |
+| **Lüfter** | <img src="https://raw.githubusercontent.com/crazeedee/home-assistant-addons/main/argon-oled-addon/images/screens/fan.png" alt="Lüfter" width="128" height="64"> | Drehzahl und Leistung des Pi-5-Lüfters (standardmäßig aus) |
+| **Netzwerk** | <img src="https://raw.githubusercontent.com/crazeedee/home-assistant-addons/main/argon-oled-addon/images/screens/ip.png" alt="Netzwerk" width="128" height="64"> | IP-Adresse und Verbindungsstatus |
 
 Sind alle Anzeigen aus, zeigt das Display die Uhr.
 

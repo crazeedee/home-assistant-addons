@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.22.2] - 2026-11-28
+
+### Changed
+- Preview images in the Documentation tab are shown at the display's real size (128×64), still sharp on high-resolution screens
+
 ## [1.22.1] - 2026-11-28
 
 ### Changed
