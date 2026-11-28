@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.20.0] - 2026-11-28
+
+### Removed
+- Logo screen (`logo`, `logo1v5`), QR code screen (`qr`) and the credits splash screen at startup
+- `show_credits` option and the `qrcode` dependency
+- Screen names that no longer exist are skipped with a log message, so older `screen_list` settings keep working
+
+### Changed
+- Default `screen_list` is now `"hastatus clock cpu storage ram temp ip"`
+
 ## [1.19.0] - 2026-11-28
 
 ### Fixed
