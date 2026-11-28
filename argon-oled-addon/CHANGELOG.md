@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.22.1] - 2026-11-28
+
+### Changed
+- Smaller preview images in the Documentation tab (256×128 instead of 384×192)
+
 ## [1.22.0] - 2026-11-28
 
 ### Changed
