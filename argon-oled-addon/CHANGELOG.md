@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.18.0] - 2026-11-28
+
+### Added
+- `display_rotation` option (`0` or `180`) to turn the display upside down
+
 ## [1.17.0] - 2026-11-28
 
 ### Changed
