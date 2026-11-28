@@ -1,6 +1,6 @@
 # Home Assistant Add-ons
 
-A collection of custom Home Assistant add-ons for various hardware and functionality.
+Customised fork of [BenWolstencroft/home-assistant-addons](https://github.com/BenWolstencroft/home-assistant-addons), focused on the Argon ONE v5 OLED display add-on.
 
 ## Available Add-ons
 
@@ -20,20 +20,6 @@ Display system information on your Argon ONE case's OLED screen.
 
 [View Documentation →](argon-oled-addon/README.md)
 
-### [Argon ONE Active Cooling](argon-fan-addon/)
-
-Intelligent temperature-based fan control for your Argon ONE v5 case.
-
-**Features:**
-- 🌡️ Automatic CPU temperature monitoring
-- 💨 Smart fan speed control via I2C
-- ⚙️ Fully configurable temperature thresholds
-- 🔄 Smooth speed transitions
-- 🐛 Debug mode for troubleshooting
-- 🛡️ Safe shutdown handling
-
-[View Documentation →](argon-fan-addon/README.md)
-
 ## Installation
 
 ### Method 1: Add Repository to Home Assistant
@@ -41,7 +27,7 @@ Intelligent temperature-based fan control for your Argon ONE v5 case.
 1. Go to **Settings** → **Add-ons** → **Add-on Store**
 2. Click the **⋮** menu (three dots) in the top right
 3. Select **Repositories**
-4. Add: `https://github.com/BenWolstencroft/home-assistant-addons`
+4. Add: `https://github.com/crazeedee/home-assistant-addons`
 5. Click **Add**
 6. Install the desired add-on from the store
 
@@ -57,7 +43,7 @@ Requirements vary by add-on. See individual add-on documentation for specific re
 
 ## Support
 
-- 🐛 [Report Issues](https://github.com/BenWolstencroft/home-assistant-addons/issues)
+- 🐛 [Report Issues](https://github.com/crazeedee/home-assistant-addons/issues)
 - 💬 [Home Assistant Community](https://community.home-assistant.io/)
 - 📖 Documentation - See individual add-on folders
 
@@ -67,13 +53,6 @@ Requirements vary by add-on. See individual add-on documentation for specific re
 home-assistant-addons/
 ├── argon-oled-addon/          # Argon ONE OLED Display Add-on
 │   ├── argon_oled.py          # Main Python script
-│   ├── run.sh                 # Entry point
-│   ├── Dockerfile             # Docker configuration
-│   ├── config.yaml            # Add-on configuration
-│   ├── README.md              # Add-on documentation
-│   └── ...                    # Other add-on files
-├── argon-fan-addon/           # Argon ONE Active Cooling Add-on
-│   ├── argon_fan.py           # Fan control script
 │   ├── run.sh                 # Entry point
 │   ├── Dockerfile             # Docker configuration
 │   ├── config.yaml            # Add-on configuration
@@ -93,4 +72,3 @@ MIT License - See [LICENSE](argon-oled-addon/LICENSE) for details
 ## Credits
 
 - Argon ONE OLED Display: Based on setup scripts from [Argon40](https://www.argon40.com/)
-- Argon ONE Active Cooling: Based on [Jeff Curless's argoneon scripts](https://github.com/JeffCurless/argoneon) and [Argon40](https://www.argon40.com/)

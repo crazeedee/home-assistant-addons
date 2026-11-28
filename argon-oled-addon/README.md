@@ -232,7 +232,8 @@ The physical button on GPIO 4 provides multiple functions:
 ## Support
 
 For issues, questions, or contributions:
-- GitHub Repository: [https://github.com/BenWolstencroft/home-assistant-addons](https://github.com/BenWolstencroft/home-assistant-addons)
+- This fork: [https://github.com/crazeedee/home-assistant-addons](https://github.com/crazeedee/home-assistant-addons)
+- Original: [https://github.com/BenWolstencroft/home-assistant-addons](https://github.com/BenWolstencroft/home-assistant-addons)
 - Home Assistant Community: [https://community.home-assistant.io/t/argon-indistria-oled-module-one-v5-addon/952927](https://community.home-assistant.io/t/argon-indistria-oled-module-one-v5-addon/952927)
 
 ## Credits
