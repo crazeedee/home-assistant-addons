@@ -7,7 +7,9 @@ Displays system information on the Argon ONE OLED screen
 import time
 import os
 import sys
+import signal
 import threading
+import traceback
 from datetime import datetime
 from luma.core.interface.serial import i2c
 from luma.core.render import canvas
@@ -191,6 +193,13 @@ class ArgonOLED:
         if self.debug_logging:
             print(message)
             sys.stdout.flush()
+
+    def error_log(self, message, exc=None):
+        """Always print errors; include the traceback when debug logging is on"""
+        print(f"[ERROR] {message}", file=sys.stderr)
+        if exc is not None and self.debug_logging:
+            traceback.print_exception(type(exc), exc, exc.__traceback__, file=sys.stderr)
+        sys.stderr.flush()
     
     def _draw_confirmation_countdown(self, action_name):
         """Draw and handle confirmation countdown for power actions
@@ -459,7 +468,19 @@ class ArgonOLED:
                     press_count = 0
                 
         except Exception as e:
-            self.debug_log(f"Button monitor error: {e}")
+            self.error_log(f"Button monitor error: {e}", e)
+            raise
+
+    def _button_monitor_supervised(self):
+        """Run button_monitor and restart it after unexpected errors"""
+        while True:
+            try:
+                self.button_monitor()
+                return  # returns normally only when GPIO is unavailable
+            except Exception:
+                self.button_in_power_hold = False
+                time.sleep(5)
+                self.error_log("Restarting button monitor")
     
     def cleanup(self):
         """Clean up and clear display"""
@@ -485,11 +506,12 @@ class ArgonOLED:
         
         # Start button monitoring thread if GPIO is available
         if GPIO_AVAILABLE:
-            button_thread = threading.Thread(target=self.button_monitor, daemon=True)
+            button_thread = threading.Thread(target=self._button_monitor_supervised, daemon=True)
             button_thread.start()
             self.debug_log("Button monitoring thread started")
         
         loop_count = 0
+        consecutive_errors = 0
         try:
             while True:
                 # Log heartbeat for first 10 loops
@@ -518,14 +540,20 @@ class ArgonOLED:
                 # Display current screen - but not during power hold
                 if not self.button_in_power_hold:
                     screen_name = self.screen_list[self.current_screen]
-                    self.display_screen(screen_name)
+                    try:
+                        self.display_screen(screen_name)
+                        consecutive_errors = 0
+                    except Exception as e:
+                        # One broken screen must not stop the whole add-on
+                        consecutive_errors += 1
+                        if consecutive_errors <= 3 or consecutive_errors % 60 == 0:
+                            self.error_log(f"Failed to draw screen '{screen_name}' "
+                                           f"({consecutive_errors}x): {e}", e)
                 
                 time.sleep(1)
         
-        except KeyboardInterrupt:
+        except (KeyboardInterrupt, SystemExit):
             print("\nShutting down...")
-        except Exception as e:
-            print(f"Error in main loop: {e}")
         finally:
             self.cleanup()
 
@@ -544,6 +572,10 @@ def main():
     # Get version from environment (set by run.sh from config.yaml)
     version = os.environ.get('ADDON_VERSION', '1.0.0')
     
+    # Home Assistant stops add-ons with SIGTERM: exit cleanly so the
+    # display gets cleared instead of freezing on the last frame
+    signal.signal(signal.SIGTERM, lambda signum, frame: sys.exit(0))
+
     # Create and run the OLED display
     oled = ArgonOLED(screen_list, switch_duration, temp_unit, debug_logging, show_credits, version)
     oled.run()
