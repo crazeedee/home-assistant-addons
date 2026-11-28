@@ -59,7 +59,7 @@ class TestScreenRenderer(unittest.TestCase):
         """Test draw_progress_bar with solid style"""
         mock_draw = Mock()
         
-        self.renderer.draw_progress_bar(mock_draw, 10, 20, 100, 8, 50, "solid")
+        self.renderer.draw_progress_bar(mock_draw, 10, 20, 100, 8, 50, style="solid")
         
         # Verify rectangles were drawn
         self.assertTrue(mock_draw.rectangle.called)
@@ -69,7 +69,7 @@ class TestScreenRenderer(unittest.TestCase):
         """Test draw_progress_bar with striped style"""
         mock_draw = Mock()
         
-        self.renderer.draw_progress_bar(mock_draw, 10, 20, 100, 8, 50, "striped")
+        self.renderer.draw_progress_bar(mock_draw, 10, 20, 100, 8, 50, style="striped")
         
         # Verify lines were drawn
         self.assertTrue(mock_draw.line.called)
@@ -78,7 +78,7 @@ class TestScreenRenderer(unittest.TestCase):
         """Test draw_progress_bar with warning indicator"""
         mock_draw = Mock()
         
-        self.renderer.draw_progress_bar(mock_draw, 10, 20, 100, 8, 85, "solid")
+        self.renderer.draw_progress_bar(mock_draw, 10, 20, 100, 8, 85, style="solid")
         
         # Verify warning indicator drawn (extra rectangle)
         self.assertGreaterEqual(mock_draw.rectangle.call_count, 3)
@@ -151,7 +151,7 @@ class TestScreenRenderer(unittest.TestCase):
         mock_canvas.return_value.__enter__.return_value = mock_draw
         
         mock_system_info = Mock()
-        mock_system_info.get_memory_usage.return_value = (50.0, 8.0)
+        mock_system_info.get_memory_usage.return_value = (4096.0, 8192.0, 50.0)
         
         self.renderer.draw_ram(mock_system_info)
         
@@ -167,7 +167,7 @@ class TestScreenRenderer(unittest.TestCase):
         mock_canvas.return_value.__enter__.return_value = mock_draw
         
         mock_system_info = Mock()
-        mock_system_info.get_disk_usage.return_value = (75.0, 32.0)
+        mock_system_info.get_disk_usage.return_value = (24.0, 32.0, 75.0)
         
         self.renderer.draw_storage(mock_system_info)
         
