@@ -5,8 +5,34 @@ Contains all draw methods for different display screens
 
 from datetime import datetime
 from luma.core.render import canvas
-from PIL import Image
+from PIL import Image, ImageFont
 import qrcode
+
+FONT_SIZES = {'small': 10, 'medium': 12, 'large': 20}
+
+
+def load_fonts(truetype_path=None):
+    """Load the small/medium/large fonts.
+
+    The add-on image ships no TrueType font, so by default Pillow's built-in
+    font is used at the requested sizes (Pillow >= 10.1). Older Pillow versions
+    only have one fixed-size bitmap font, which is then used for everything.
+    """
+    fonts = {}
+    for name, size in FONT_SIZES.items():
+        font = None
+        if truetype_path:
+            try:
+                font = ImageFont.truetype(truetype_path, size)
+            except OSError:
+                font = None
+        if font is None:
+            try:
+                font = ImageFont.load_default(size=size)
+            except TypeError:
+                font = ImageFont.load_default()
+        fonts[name] = font
+    return fonts
 
 
 class ScreenRenderer:
@@ -20,11 +46,39 @@ class ScreenRenderer:
         self.temp_unit = temp_unit
         self.logo_image = logo_image
     
-    def draw_header(self, draw, text, icon=""):
-        """Draw inverted header with optional icon"""
+    def draw_header(self, draw, text, icon=None):
+        """Draw inverted 13px header bar with optional pixel icon ('clock' or 'fan')"""
         draw.rectangle((0, 0, 127, 12), fill=255)
-        full_text = f"{icon} {text}" if icon else text
-        draw.text((5, 0), full_text, font=self.font_medium, fill=0)
+        x = 4
+        if icon == "clock":
+            self._draw_clock_icon(draw, x, 2)
+            x += 13
+        elif icon == "fan":
+            self._draw_fan_icon(draw, x, 2)
+            x += 13
+        # Vertically centre the text in the bar, whatever the font
+        draw.text((x, 6), text, font=self.font_medium, fill=0, anchor="lm")
+
+    @staticmethod
+    def _draw_clock_icon(draw, x, y):
+        """9x9 clock face, drawn in black on the header bar"""
+        draw.ellipse((x, y, x + 8, y + 8), outline=0)
+        draw.line((x + 4, y + 2, x + 4, y + 4), fill=0)
+        draw.line((x + 4, y + 4, x + 6, y + 4), fill=0)
+
+    @staticmethod
+    def _draw_fan_icon(draw, x, y):
+        """9x9 three-blade fan, drawn in black on the header bar"""
+        cx, cy = x + 4, y + 4
+        draw.pieslice((x, y, x + 8, y + 8), 0, 60, fill=0)
+        draw.pieslice((x, y, x + 8, y + 8), 120, 180, fill=0)
+        draw.pieslice((x, y, x + 8, y + 8), 240, 300, fill=0)
+        draw.point((cx, cy), fill=0)
+
+    @staticmethod
+    def _draw_centered(draw, cx, cy, text, font):
+        """Draw text centred on (cx, cy)"""
+        draw.text((cx, cy), text, font=font, fill=255, anchor="mm")
     
     def draw_progress_bar(self, draw, x, y, width, height, percentage, font=None, unit="%", style="solid"):
         """Draw styled progress bar with value text to the right"""
@@ -117,7 +171,7 @@ class ScreenRenderer:
             date_str = now.strftime("%b %d, %Y")
             
             # Draw header with date
-            self.draw_header(draw, date_str, "🕐")
+            self.draw_header(draw, date_str, "clock")
             
             # Get time components
             hour = now.strftime("%H")
@@ -216,7 +270,7 @@ class ScreenRenderer:
             
             # Large temperature display
             temp_str = f"{cpu_temp:.1f}{temp_unit}"
-            draw.text((25, 30), temp_str, font=self.font_large, fill=255)
+            self._draw_centered(draw, 64, 34, temp_str, self.font_large)
             
             # Temperature classification
             if self.temp_unit == 'C':
@@ -234,7 +288,7 @@ class ScreenRenderer:
                 else:
                     status = "HOT"
             
-            draw.text((40, 52), status, font=self.font_small, fill=255)
+            self._draw_centered(draw, 64, 57, status, self.font_small)
     
     def draw_ip(self, supervisor_api):
         """Draw IP address"""
@@ -247,17 +301,12 @@ class ScreenRenderer:
             # IP display with border
             draw.rectangle((5, 22, 122, 50), outline=255)
             
-            # Center the IP address (approximate centering)
             ip_display = ip_address if len(ip_address) <= 15 else ip_address[:15]
-            # Approximate: each char is ~8px wide for medium font
-            text_width = len(ip_display) * 8
-            x_pos = max(10, (128 - text_width) // 2)
-            
-            draw.text((x_pos, 30), ip_display, font=self.font_medium, fill=255)
+            self._draw_centered(draw, 64, 36, ip_display, self.font_medium)
             
             # Connection status indicator
             status_text = "CONNECTED" if ip_address != "No Network" else "DISCONNECTED"
-            draw.text((35, 54), status_text, font=self.font_small, fill=255)
+            self._draw_centered(draw, 64, 58, status_text, self.font_small)
     
     def draw_logo(self):
         """Draw Argon ONE logo (image or text)"""
@@ -359,7 +408,7 @@ class ScreenRenderer:
                     draw._image.paste(qr_img, (qr_x, qr_y))
                 
                 # Draw text on left side
-                draw.text((5, 5), "Argon OLED", font=self.font_medium, fill=255)
+                draw.text((5, 5), "Argon OLED", font=self.font_small, fill=255)
                 draw.text((5, 20), "by Ben", font=self.font_small, fill=255)
                 draw.text((5, 32), "Wolstencroft", font=self.font_small, fill=255)
                 
@@ -377,7 +426,7 @@ class ScreenRenderer:
         with canvas(self.device) as draw:
             fan_data = system_info.get_fan_speed()
             
-            self.draw_header(draw, "Fan Speed", "🌀")
+            self.draw_header(draw, "Fan Speed", "fan")
             
             # Display RPM if available (RPM value and label on same line)
             if fan_data['rpm'] is not None:

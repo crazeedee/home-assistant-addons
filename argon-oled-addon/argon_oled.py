@@ -21,7 +21,7 @@ import requests
 # Import our modules
 from system_info import SystemInfo
 from supervisor_api import SupervisorAPI
-from screens import ScreenRenderer
+from screens import ScreenRenderer, load_fonts
 
 try:
     import smbus2
@@ -131,26 +131,11 @@ class ArgonOLED:
         else:
             print("gpiod library not available - button functionality disabled")
         
-        # Load fonts
-        try:
-            font_small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 10)
-            font_medium = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 14)
-            font_large = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 20)
-        except:
-            font_small = ImageFont.load_default()
-            font_medium = ImageFont.load_default()
-            font_large = ImageFont.load_default()
-        
-        # Store fonts as instance variables for confirmation methods
-        self.font_small = font_small
-        self.font_medium = font_medium
-        self.font_large = font_large
-        
-        fonts = {
-            'small': font_small,
-            'medium': font_medium,
-            'large': font_large
-        }
+        # Load fonts (Pillow's built-in font at three sizes; see screens.load_fonts)
+        fonts = load_fonts()
+        self.font_small = fonts['small']
+        self.font_medium = fonts['medium']
+        self.font_large = fonts['large']
         
         # Load logo image
         from PIL import Image
@@ -190,6 +175,13 @@ class ArgonOLED:
             logo_image=logo_image
         )
     
+    def _draw_title(self, draw, y, text):
+        """Draw a centred title, in the large font if it fits the 128px width"""
+        font = self.font_large
+        if draw.textlength(text, font=font) > SCREEN_WIDTH - 4:
+            font = self.font_medium
+        draw.text((SCREEN_WIDTH // 2, y), text, fill="white", font=font, anchor="mt")
+
     def debug_log(self, message):
         """Print debug message if debug logging is enabled"""
         if self.debug_logging:
@@ -216,7 +208,7 @@ class ArgonOLED:
             # Draw countdown with progress bar
             with canvas(self.device) as draw:
                 draw.rectangle(self.device.bounding_box, outline="white", fill="black")
-                draw.text((10 if action_name == "SHUTDOWN" else 15, 10), f"{action_name}?", fill="white", font=self.font_large)
+                self._draw_title(draw, 10, f"{action_name}?")
                 draw.text((5, 35), f"Confirm in {countdown}s", fill="white", font=self.font_small)
                 draw.text((5, 48), "Press to cancel", fill="white", font=self.font_small)
                 
@@ -247,7 +239,7 @@ class ArgonOLED:
                             self.button_in_power_hold = False  # Resume screen rotation
                             with canvas(self.device) as draw:
                                 draw.rectangle(self.device.bounding_box, outline="white", fill="black")
-                                draw.text((20, 20), "CANCELLED", fill="white", font=self.font_large)
+                                self._draw_title(draw, 20, "CANCELLED")
                             time.sleep(2)
                             break
                 except Exception as e:
@@ -266,7 +258,7 @@ class ArgonOLED:
         # Display executing message
         with canvas(self.device) as draw:
             draw.rectangle(self.device.bounding_box, outline="white", fill="black")
-            draw.text((10 if command == "shutdown" else 15, 20), display_name, fill="white", font=self.font_large)
+            self._draw_title(draw, 20, display_name)
             draw.text((20, 45), "Please wait...", fill="white", font=self.font_small)
         time.sleep(1)
         
@@ -379,7 +371,7 @@ class ArgonOLED:
                                 self.debug_log("Button: 15 seconds - will shutdown on release")
                                 with canvas(self.device) as draw:
                                     draw.rectangle(self.device.bounding_box, outline="white", fill="black")
-                                    draw.text((10, 15), "SHUTDOWN", fill="white", font=self.font_large)
+                                    self._draw_title(draw, 15, "SHUTDOWN")
                                     draw.text((5, 40), "Release to confirm", fill="white", font=self.font_small)
                                 shutdown_displayed = True
                             
@@ -389,7 +381,7 @@ class ArgonOLED:
                                 self.button_in_power_hold = True
                                 with canvas(self.device) as draw:
                                     draw.rectangle(self.device.bounding_box, outline="white", fill="black")
-                                    draw.text((15, 15), "REBOOTING", fill="white", font=self.font_large)
+                                    self._draw_title(draw, 15, "REBOOTING")
                                     draw.text((5, 40), "Release to confirm", fill="white", font=self.font_small)
                                 reboot_displayed = True
                             
