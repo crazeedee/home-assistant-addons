@@ -178,7 +178,7 @@ Default: `0`
 ```bash
 pip install pillow qrcode luma.oled
 python3 argon-oled-addon/tools/preview.py            # writes argon-oled-addon/preview/
-python3 argon-oled-addon/tools/preview.py --rotation 180 --default-font
+python3 argon-oled-addon/tools/preview.py --rotation 180
 ```
 
 ## Hardware Requirements
