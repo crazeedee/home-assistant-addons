@@ -4,6 +4,8 @@ Handles all communication with the Supervisor API
 """
 
 import os
+import threading
+import time
 import requests
 
 
@@ -13,8 +15,40 @@ SUPERVISOR_TOKEN = os.environ.get('SUPERVISOR_TOKEN', '')
 class SupervisorAPI:
     """Client for Home Assistant Supervisor API"""
     
-    def __init__(self, debug_callback=None):
+    # Seconds to keep results of slow-changing lookups. The display redraws
+    # every second, so without this each redraw of the IP, QR or HA status
+    # screen triggered one or more Supervisor API calls.
+    CACHE_TTL = {
+        'ip_address': 60,
+        'ha_url': 300,
+        'ha_system_status': 120,
+    }
+
+    def __init__(self, debug_callback=None, use_cache=True):
         self.debug_callback = debug_callback
+        self.use_cache = use_cache
+        self._cache = {}
+        self._cache_lock = threading.Lock()
+
+    def _cached(self, key, fetch, is_valid=lambda value: value is not None):
+        """Return a cached value for key, or call fetch() and cache a valid result"""
+        if not self.use_cache:
+            return fetch()
+        now = time.monotonic()
+        with self._cache_lock:
+            entry = self._cache.get(key)
+            if entry and now - entry[0] < self.CACHE_TTL.get(key, 60):
+                return entry[1]
+        value = fetch()
+        if is_valid(value):
+            with self._cache_lock:
+                self._cache[key] = (now, value)
+        return value
+
+    def clear_cache(self):
+        """Drop all cached values"""
+        with self._cache_lock:
+            self._cache.clear()
     
     def _log(self, message):
         """Log debug message if callback is set"""
@@ -111,6 +145,11 @@ class SupervisorAPI:
         return []
     
     def get_ip_address(self):
+        """Get host IP address (cached)"""
+        return self._cached('ip_address', self._fetch_ip_address,
+                            is_valid=lambda ip: ip and ip != "No Network")
+
+    def _fetch_ip_address(self):
         """Get host IP address from Supervisor API"""
         try:
             network_info = self.get_network_info()
@@ -149,6 +188,10 @@ class SupervisorAPI:
             return "No Network"
     
     def get_ha_url(self):
+        """Get Home Assistant URL (cached)"""
+        return self._cached('ha_url', self._fetch_ha_url)
+
+    def _fetch_ha_url(self):
         """Get Home Assistant URL"""
         try:
             # Try to get configured URL from homeassistant
@@ -173,6 +216,11 @@ class SupervisorAPI:
         return None
     
     def get_ha_system_status(self):
+        """Get Home Assistant system status information (cached)"""
+        return self._cached('ha_system_status', self._fetch_ha_system_status,
+                            is_valid=lambda st: st.get('backup_state') != 'Unknown')
+
+    def _fetch_ha_system_status(self):
         """Get Home Assistant system status information"""
         status_info = {
             'updates': 0,
