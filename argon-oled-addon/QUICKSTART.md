@@ -22,7 +22,7 @@ reboot
 1. Go to **Settings** → **Add-ons** → **Add-on Store**
 2. Click the **⋮** menu (three dots) in the top right
 3. Select **Repositories**
-4. Add: `https://github.com/yourusername/argon-oled-ha-addon`
+4. Add: `https://github.com/crazeedee/home-assistant-addons`
 5. Click **Add**
 
 ### 3. Install the Add-on
