@@ -171,6 +171,16 @@ Rotate the display content, e.g. when the case is mounted upside down.
 
 Default: `0`
 
+## Preview Without Hardware
+
+`tools/preview.py` renders every screen with sample data to PNG files, so layout changes can be checked on a computer:
+
+```bash
+pip install pillow qrcode luma.oled
+python3 argon-oled-addon/tools/preview.py            # writes argon-oled-addon/preview/
+python3 argon-oled-addon/tools/preview.py --rotation 180 --default-font
+```
+
 ## Hardware Requirements
 
 - Argon ONE case with OLED display (128x64 SSD1306)
