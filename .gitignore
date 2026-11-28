@@ -31,3 +31,4 @@ htmlcov/
 
 # Docker
 *.log
+argon-oled-addon/preview/
