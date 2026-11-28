@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.17.0] - 2026-11-28
+
+### Changed
+- Repository now points at the crazeedee fork, with its own add-on slug (`argon_one_oled_display_v5`) so it can be installed next to the original
+- Removed the unrelated heating manager add-on and the stale `addon.json`
+
+### Improved
+- IP address, HA URL and HA status are cached (60 s / 300 s / 120 s) instead of querying the Supervisor API on every one-second redraw
+- A failing screen is logged and skipped instead of stopping the add-on
+- The button monitor restarts itself after unexpected errors
+- The display is cleared when Home Assistant stops the add-on (SIGTERM is now handled, `run.sh` uses `exec`)
+- Errors are always logged; tracebacks appear with `debug_logging`
+
+### Fixed
+- Outdated unit tests for the RAM, storage and progress bar screens
+
 ## [1.16.2] - 2025-12-01
 
 ### Changed
