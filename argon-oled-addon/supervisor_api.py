@@ -16,11 +16,10 @@ class SupervisorAPI:
     """Client for Home Assistant Supervisor API"""
     
     # Seconds to keep results of slow-changing lookups. The display redraws
-    # every second, so without this each redraw of the IP, QR or HA status
+    # every second, so without this each redraw of the IP or HA status
     # screen triggered one or more Supervisor API calls.
     CACHE_TTL = {
         'ip_address': 60,
-        'ha_url': 300,
         'ha_system_status': 120,
     }
 
@@ -186,34 +185,6 @@ class SupervisorAPI:
             return ip
         except:
             return "No Network"
-    
-    def get_ha_url(self):
-        """Get Home Assistant URL (cached)"""
-        return self._cached('ha_url', self._fetch_ha_url)
-
-    def _fetch_ha_url(self):
-        """Get Home Assistant URL"""
-        try:
-            # Try to get configured URL from homeassistant
-            ha_info = self.get_homeassistant_info()
-            
-            # Check for external/internal URL in the config
-            external_url = ha_info.get('external_url')
-            internal_url = ha_info.get('internal_url')
-            
-            if external_url:
-                return external_url
-            if internal_url:
-                return internal_url
-        except Exception as e:
-            self._log(f"Could not get HA URL from API: {e}")
-        
-        # Fallback to IP-based URL using host IP
-        ip = self.get_ip_address()
-        if ip != "No Network":
-            return f"http://{ip}:8123"
-        
-        return None
     
     def get_ha_system_status(self):
         """Get Home Assistant system status information (cached)"""

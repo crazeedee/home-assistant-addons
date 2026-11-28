@@ -29,7 +29,6 @@ COPY argon_oled.py /
 COPY system_info.py /
 COPY supervisor_api.py /
 COPY screens.py /
-COPY logo.png /
 
 RUN chmod a+x /run.sh
 

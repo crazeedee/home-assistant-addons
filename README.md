@@ -10,11 +10,10 @@ Display system information on your Argon ONE case's OLED screen.
 
 **Features:**
 - 🖥️ Display system information on 128x64 OLED screen
-- 📊 Multiple screens: Logo, Clock, CPU, RAM, Storage, Temperature, IP, QR Code, HA Status
+- 📊 Multiple screens: Clock, CPU, RAM, Storage, Temperature, Fan, IP, HA Status
 - 🔄 Automatic screen rotation with configurable duration
 - 🌡️ Temperature display in Celsius or Fahrenheit
 - ⚡ Real-time system monitoring
-- 📱 QR code for quick Home Assistant access
 - 🏠 Home Assistant system status monitoring
 - 🔘 Physical button support to manually cycle screens
 

@@ -172,18 +172,6 @@ class TestSupervisorAPI(unittest.TestCase):
         
         self.assertEqual(ip, '10.0.0.5')
     
-    @patch('supervisor_api.SupervisorAPI.get_homeassistant_info')
-    def test_get_ha_url_external(self, mock_get_ha_info):
-        """Test getting HA URL with external URL configured"""
-        # Mock homeassistant/info response with external URL
-        mock_get_ha_info.return_value = {
-            'external_url': 'https://mydomain.com'
-        }
-        
-        url = self.api.get_ha_url()
-        
-        self.assertEqual(url, 'https://mydomain.com')
-    
     @patch('supervisor_api.requests.get')
     def test_get_ha_system_status(self, mock_get):
         """Test getting HA system status"""

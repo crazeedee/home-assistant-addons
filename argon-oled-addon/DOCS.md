@@ -17,7 +17,7 @@ docker run --rm -it \
   --device /dev/i2c-1 \
   -e TEMP_UNIT=C \
   -e SWITCH_DURATION=30 \
-  -e SCREEN_LIST="logo clock cpu ram" \
+  -e SCREEN_LIST="clock cpu ram" \
   argon-oled-test
 ```
 
@@ -34,9 +34,8 @@ Make sure to set environment variables before running:
 ```bash
 export TEMP_UNIT=C
 export SWITCH_DURATION=30
-export SCREEN_LIST="logo clock cpu ram"
+export SCREEN_LIST="clock cpu ram"
 export DEBUG_LOGGING=true
-export SHOW_CREDITS=true
 export ADDON_VERSION=1.15.0
 export SUPERVISOR_TOKEN=your_token_here
 python3 argon_oled.py
@@ -85,7 +84,6 @@ The addon uses a modular design:
   - Screen rotation logic
   - Button monitoring (GPIO)
   - Power management (reboot/shutdown)
-  - Credits splash screen on startup
   
 - **system_info.py** - System metrics:
   - CPU usage and temperature
@@ -94,15 +92,13 @@ The addon uses a modular design:
   
 - **supervisor_api.py** - HA integration:
   - IP address detection
-  - Home Assistant URL
   - System status (updates, backups)
   - Host reboot/shutdown commands
   
 - **screens.py** - All rendering logic:
-  - 10 different screen types
+  - 8 different screen types
   - Progress bar rendering with custom units
   - 7-segment digit drawing
-  - QR code generation
 
 ## Testing
 
