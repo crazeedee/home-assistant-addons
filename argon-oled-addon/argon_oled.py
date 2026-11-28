@@ -54,11 +54,13 @@ HA_API_URL = 'http://supervisor/core/api'
 class ArgonOLED:
     """Argon ONE OLED Display Manager"""
     
-    def __init__(self, screen_list, switch_duration=30, temp_unit='C', debug_logging=False, show_credits=True, version="1.0.0"):
+    def __init__(self, screen_list, switch_duration=30, temp_unit='C', debug_logging=False, show_credits=True, version="1.0.0", rotation=0):
         """Initialize the OLED display"""
         try:
             self.serial = i2c(port=I2C_BUS, address=I2C_ADDRESS)
-            self.device = ssd1306(self.serial, width=SCREEN_WIDTH, height=SCREEN_HEIGHT)
+            # luma counts rotation in 90° steps; only 0 and 180 keep the 128x64 layout
+            self.device = ssd1306(self.serial, width=SCREEN_WIDTH, height=SCREEN_HEIGHT,
+                                  rotate=rotation_to_luma(rotation))
             self.device.clear()
         except Exception as e:
             print(f"Error initializing OLED: {e}")
@@ -558,6 +560,15 @@ class ArgonOLED:
             self.cleanup()
 
 
+def rotation_to_luma(degrees):
+    """Map a rotation in degrees (0 or 180) to luma's rotate value (0 or 2)"""
+    try:
+        degrees = int(degrees)
+    except (TypeError, ValueError):
+        degrees = 0
+    return 2 if degrees == 180 else 0
+
+
 def main():
     """Main entry point"""
     # Get configuration from environment variables
@@ -568,6 +579,7 @@ def main():
     temp_unit = os.environ.get('TEMP_UNIT', 'C')
     debug_logging = os.environ.get('DEBUG_LOGGING', 'false').lower() in ('true', '1', 'yes')
     show_credits = os.environ.get('SHOW_CREDITS', 'true').lower() in ('true', '1', 'yes')
+    rotation = os.environ.get('DISPLAY_ROTATION', '0')
     
     # Get version from environment (set by run.sh from config.yaml)
     version = os.environ.get('ADDON_VERSION', '1.0.0')
@@ -577,7 +589,7 @@ def main():
     signal.signal(signal.SIGTERM, lambda signum, frame: sys.exit(0))
 
     # Create and run the OLED display
-    oled = ArgonOLED(screen_list, switch_duration, temp_unit, debug_logging, show_credits, version)
+    oled = ArgonOLED(screen_list, switch_duration, temp_unit, debug_logging, show_credits, version, rotation)
     oled.run()
 
 

@@ -104,6 +104,7 @@ switch_duration: 30
 screen_list: "logo clock cpu storage ram temp fan ip qr hastatus"
 debug_logging: false
 show_credits: true
+display_rotation: "0"
 ```
 
 ### Option: `temp_unit`
@@ -160,6 +161,15 @@ Show credits splash screen on startup with GitHub QR code and version number.
 - **false** - Skip credits screen
 
 Default: `true`
+
+### Option: `display_rotation`
+
+Rotate the display content, e.g. when the case is mounted upside down.
+
+- **0** - Normal orientation (default)
+- **180** - Upside down
+
+Default: `0`
 
 ## Hardware Requirements
 
