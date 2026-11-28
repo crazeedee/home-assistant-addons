@@ -26,11 +26,11 @@ class TestSupervisorCache(unittest.TestCase):
             self.assertEqual(fetch.call_count, 2)
 
     def test_cache_expires(self):
-        with patch.object(self.api, '_fetch_ha_url', return_value='http://ha:8123') as fetch, \
+        with patch.object(self.api, '_fetch_ip_address', return_value='192.168.1.10') as fetch, \
              patch('supervisor_api.time.monotonic', side_effect=[0, 10, 1000]):
-            self.api.get_ha_url()
-            self.api.get_ha_url()
-            self.api.get_ha_url()
+            self.api.get_ip_address()
+            self.api.get_ip_address()
+            self.api.get_ip_address()
             self.assertEqual(fetch.call_count, 2)
 
     def test_unknown_status_is_not_cached(self):

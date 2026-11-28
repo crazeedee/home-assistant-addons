@@ -5,7 +5,7 @@ Render every screen of the add-on to PNG files without hardware.
 Uses luma's dummy device and fake system / Supervisor data, then saves each
 screen scaled up (default 4x) plus one overview sheet with all screens.
 
-    pip install pillow qrcode luma.oled
+    pip install pillow luma.oled
     python3 tools/preview.py                 # -> preview/
     python3 tools/preview.py --rotation 180 --scale 6 --out /tmp/oled
 """
@@ -24,7 +24,7 @@ from screens import ScreenRenderer, load_fonts  # noqa: E402
 
 WIDTH, HEIGHT = 128, 64
 FONT_PATH = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-SCREENS = ["logo", "qr", "hastatus", "clock", "cpu", "storage", "ram", "temp", "fan", "ip", "credits"]
+SCREENS = ["hastatus", "clock", "cpu", "storage", "ram", "temp", "fan", "ip"]
 PIXEL_ON = (235, 245, 255)   # bluish white, like the real panel
 PIXEL_OFF = (8, 8, 12)
 
@@ -39,22 +39,12 @@ class FakeSystemInfo:
 
 class FakeSupervisorAPI:
     def get_ip_address(self): return "192.168.1.50"
-    def get_ha_url(self): return "http://192.168.1.50:8123"
     def get_ha_system_status(self):
         return {'updates': 2, 'repairs': 0, 'last_backup': '2026-11-27T03:00:00+00:00', 'backup_state': 'OK'}
 
 
 def preview_fonts(dejavu=False):
     return load_fonts(FONT_PATH if dejavu else None)
-
-
-def load_logo():
-    path = os.path.join(ADDON_DIR, "logo.png")
-    if not os.path.exists(path):
-        return None
-    img = Image.open(path)
-    img.thumbnail((WIDTH, HEIGHT), Image.Resampling.LANCZOS)
-    return img
 
 
 def to_panel(img, scale):
@@ -67,11 +57,9 @@ def to_panel(img, scale):
 
 def render_all(rotation, scale, dejavu=False):
     device = dummy(width=WIDTH, height=HEIGHT, rotate=2 if rotation == 180 else 0, mode="1")
-    renderer = ScreenRenderer(device, preview_fonts(dejavu), temp_unit="C", logo_image=load_logo())
+    renderer = ScreenRenderer(device, preview_fonts(dejavu), temp_unit="C")
     system_info, supervisor = FakeSystemInfo(), FakeSupervisorAPI()
     calls = {
-        "logo": renderer.draw_logo,
-        "qr": lambda: renderer.draw_qr(supervisor),
         "hastatus": lambda: renderer.draw_ha_status(supervisor),
         "clock": renderer.draw_clock,
         "cpu": lambda: renderer.draw_cpu(system_info),
@@ -80,7 +68,6 @@ def render_all(rotation, scale, dejavu=False):
         "temp": lambda: renderer.draw_temp(system_info),
         "fan": lambda: renderer.draw_fan(system_info),
         "ip": lambda: renderer.draw_ip(supervisor),
-        "credits": lambda: renderer.draw_credits(version="1.19.0"),
     }
     frames = {}
     with patch("time.sleep"):

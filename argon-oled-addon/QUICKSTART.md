@@ -38,7 +38,7 @@ reboot
 2. Adjust settings:
    - **temp_unit**: `C` or `F`
    - **switch_duration**: `30` (seconds)
-   - **screen_list**: `"logo clock cpu ram temp ip"`
+   - **screen_list**: `"clock cpu ram temp ip"`
 3. Click **Save**
 
 ### 5. Start
@@ -83,12 +83,11 @@ i2cdetect -y 1
 ```yaml
 temp_unit: C
 switch_duration: 30
-screen_list: "logo clock cpu storage ram temp ip"
+screen_list: "hastatus clock cpu storage ram temp ip"
 ```
 
 ## Available Screens
 
-- `logo` or `logo1v5` - Argon ONE logo
 - `clock` - Date and time
 - `cpu` - CPU usage and temperature
 - `ram` - Memory usage
@@ -105,7 +104,7 @@ screen_list: "clock cpu temp"
 
 Change order:
 ```yaml
-screen_list: "logo ip clock"
+screen_list: "ip clock cpu"
 ```
 
 ## Troubleshooting
