@@ -5,8 +5,7 @@ Contains all draw methods for different display screens
 
 from datetime import datetime
 from luma.core.render import canvas
-from PIL import Image, ImageFont
-import qrcode
+from PIL import ImageFont
 
 FONT_SIZES = {'small': 10, 'medium': 12, 'large': 20}
 
@@ -38,13 +37,12 @@ def load_fonts(truetype_path=None):
 class ScreenRenderer:
     """Handles rendering of different screens to the OLED display"""
     
-    def __init__(self, device, fonts, temp_unit='C', logo_image=None):
+    def __init__(self, device, fonts, temp_unit='C'):
         self.device = device
         self.font_small = fonts['small']
         self.font_medium = fonts['medium']
         self.font_large = fonts['large']
         self.temp_unit = temp_unit
-        self.logo_image = logo_image
     
     def draw_header(self, draw, text, icon=None):
         """Draw inverted 13px header bar with optional pixel icon ('clock' or 'fan')"""
@@ -307,119 +305,6 @@ class ScreenRenderer:
             # Connection status indicator
             status_text = "CONNECTED" if ip_address != "No Network" else "DISCONNECTED"
             self._draw_centered(draw, 64, 58, status_text, self.font_small)
-    
-    def draw_logo(self):
-        """Draw Argon ONE logo (image or text)"""
-        with canvas(self.device) as draw:
-            if self.logo_image:
-                # Display custom logo image, centered
-                img_width, img_height = self.logo_image.size
-                x = (128 - img_width) // 2
-                y = (64 - img_height) // 2
-                
-                # Create a new image and paste the logo
-                if hasattr(draw, '_image'):
-                    draw._image.paste(self.logo_image, (x, y))
-            else:
-                # Text-based logo with decorative borders
-                # Decorative double border
-                draw.rectangle((0, 0, 127, 63), outline=255)
-                draw.rectangle((3, 3, 124, 60), outline=255)
-                
-                # Corner decorations
-                draw.rectangle((0, 0, 6, 6), fill=255)
-                draw.rectangle((121, 0, 127, 6), fill=255)
-                draw.rectangle((0, 57, 6, 63), fill=255)
-                draw.rectangle((121, 57, 127, 63), fill=255)
-                
-                # Logo text
-                draw.text((18, 18), "ARGON ONE", font=self.font_large, fill=255)
-                draw.text((12, 43), "Home Assistant", font=self.font_small, fill=255)
-    
-    def draw_qr(self, supervisor_api):
-        """Draw QR code for Home Assistant URL"""
-        with canvas(self.device) as draw:
-            ha_url = supervisor_api.get_ha_url()
-            
-            if not ha_url:
-                # If we can't get the URL, display an error message
-                draw.text((10, 25), "No URL", font=self.font_small, fill=255)
-                draw.text((10, 38), "Available", font=self.font_small, fill=255)
-                return
-            
-            try:
-                # Generate QR code using a simpler approach
-                qr = qrcode.QRCode(
-                    version=1,  # Smallest version
-                    error_correction=qrcode.constants.ERROR_CORRECT_L,
-                    box_size=2,
-                    border=1,
-                )
-                qr.add_data(ha_url)
-                qr.make(fit=True)
-                
-                # Create QR code image
-                qr_img = qr.make_image(fill_color="white", back_color="black")
-                
-                # Resize to fit on screen (leave room for label)
-                qr_size = min(55, 55)
-                qr_img = qr_img.resize((qr_size, qr_size))
-                
-                # Position QR code
-                x = (128 - qr_size) // 2
-                y = 5
-                
-                # Paste QR code onto display
-                if hasattr(draw, '_image'):
-                    draw._image.paste(qr_img, (x, y))
-                
-            except Exception as e:
-                draw.text((10, 25), "QR Error", font=self.font_small, fill=255)
-    
-    def draw_credits(self, version="1.0.0"):
-        """Draw credits splash screen with GitHub QR code and version number"""
-        with canvas(self.device) as draw:
-            github_url = "https://github.com/BenWolstencroft/home-assistant-addons"
-            
-            try:
-                # Generate QR code for GitHub repo
-                qr = qrcode.QRCode(
-                    version=1,
-                    error_correction=qrcode.constants.ERROR_CORRECT_L,
-                    box_size=1,
-                    border=1,
-                )
-                qr.add_data(github_url)
-                qr.make(fit=True)
-                
-                # Create QR code image
-                qr_img = qr.make_image(fill_color="white", back_color="black")
-                
-                # Resize to fit on right side (about 50x50)
-                qr_size = 50
-                qr_img = qr_img.resize((qr_size, qr_size))
-                
-                # Position QR code on right side
-                qr_x = 128 - qr_size - 5
-                qr_y = (64 - qr_size) // 2
-                
-                # Paste QR code onto display
-                if hasattr(draw, '_image'):
-                    draw._image.paste(qr_img, (qr_x, qr_y))
-                
-                # Draw text on left side
-                draw.text((5, 5), "Argon OLED", font=self.font_small, fill=255)
-                draw.text((5, 20), "by Ben", font=self.font_small, fill=255)
-                draw.text((5, 32), "Wolstencroft", font=self.font_small, fill=255)
-                
-                # Version at bottom left
-                draw.text((5, 54), f"v{version}", font=self.font_small, fill=255)
-                
-            except Exception as e:
-                # Fallback if QR generation fails
-                draw.text((5, 10), "Argon OLED", font=self.font_medium, fill=255)
-                draw.text((5, 25), "by Ben Wolstencroft", font=self.font_small, fill=255)
-                draw.text((5, 40), f"v{version}", font=self.font_small, fill=255)
     
     def draw_fan(self, system_info):
         """Draw fan speed screen showing RPM and PWM duty cycle"""

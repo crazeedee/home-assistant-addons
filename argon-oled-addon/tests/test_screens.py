@@ -35,15 +35,13 @@ class TestScreenRenderer(unittest.TestCase):
         self.renderer = ScreenRenderer(
             device=self.mock_device,
             fonts=self.fonts,
-            temp_unit='C',
-            logo_image=None
+            temp_unit='C'
         )
     
     def test_init(self):
         """Test ScreenRenderer initialization"""
         self.assertEqual(self.renderer.device, self.mock_device)
         self.assertEqual(self.renderer.temp_unit, 'C')
-        self.assertIsNone(self.renderer.logo_image)
     
     def test_draw_header(self):
         """Test draw_header method"""
@@ -206,59 +204,6 @@ class TestScreenRenderer(unittest.TestCase):
         mock_canvas.assert_called_once_with(self.mock_device)
         # Verify API was queried
         mock_supervisor_api.get_ip_address.assert_called_once()
-    
-    @patch('screens.canvas')
-    def test_draw_logo_text(self, mock_canvas):
-        """Test draw_logo with text (no image)"""
-        mock_draw = Mock()
-        mock_canvas.return_value.__enter__.return_value = mock_draw
-        
-        self.renderer.draw_logo()
-        
-        # Verify canvas was used and text drawn
-        mock_canvas.assert_called_once_with(self.mock_device)
-        self.assertTrue(mock_draw.text.called)
-        self.assertTrue(mock_draw.rectangle.called)
-    
-    @patch('screens.canvas')
-    @patch('screens.qrcode.QRCode')
-    def test_draw_qr_success(self, mock_qrcode_class, mock_canvas):
-        """Test draw_qr with successful QR generation"""
-        mock_draw = Mock()
-        mock_draw._image = Mock()
-        mock_canvas.return_value.__enter__.return_value = mock_draw
-        
-        mock_supervisor_api = Mock()
-        mock_supervisor_api.get_ha_url.return_value = "http://homeassistant.local:8123"
-        
-        # Mock QR code
-        mock_qr = Mock()
-        mock_qr_img = Mock()
-        mock_qr_img.resize.return_value = mock_qr_img
-        mock_qr.make_image.return_value = mock_qr_img
-        mock_qrcode_class.return_value = mock_qr
-        
-        self.renderer.draw_qr(mock_supervisor_api)
-        
-        # Verify canvas was used
-        mock_canvas.assert_called_once_with(self.mock_device)
-        # Verify QR code was generated
-        mock_qr.add_data.assert_called_once()
-        mock_qr.make.assert_called_once()
-    
-    @patch('screens.canvas')
-    def test_draw_qr_no_url(self, mock_canvas):
-        """Test draw_qr with no URL available"""
-        mock_draw = Mock()
-        mock_canvas.return_value.__enter__.return_value = mock_draw
-        
-        mock_supervisor_api = Mock()
-        mock_supervisor_api.get_ha_url.return_value = None
-        
-        self.renderer.draw_qr(mock_supervisor_api)
-        
-        # Verify error message drawn
-        self.assertTrue(mock_draw.text.called)
     
     @patch('screens.canvas')
     def test_draw_ha_status(self, mock_canvas):

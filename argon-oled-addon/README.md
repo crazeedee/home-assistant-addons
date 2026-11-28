@@ -7,7 +7,6 @@ This add-on brings the functionality of the Argon ONE OLED display to Home Assis
 ## Features
 
 ### Display Screens
-- 🖥️ **Logo Screen** - Argon ONE branding with decorative borders
 - 🕐 **Clock Screen** - Digital 7-segment style time display with date
 - 💻 **CPU Screen** - Usage percentage and temperature with progress bars
 - 🧠 **RAM Screen** - Memory usage with detailed statistics
@@ -15,9 +14,7 @@ This add-on brings the functionality of the Argon ONE OLED display to Home Assis
 - 🌡️ **Temperature Screen** - Large temperature display with status indicator
 - 🌀 **Fan Screen** - RPM speed and PWM duty cycle (Raspberry Pi 5 native fan)
 - 🌐 **IP Screen** - Network IP address and connection status
-- 📱 **QR Code Screen** - Scannable QR code for quick HA access
 - 🏠 **HA Status Screen** - Updates available and last backup date
-- 🎉 **Credits Screen** - Startup splash with GitHub QR code and version
 
 ### Core Features
 - 🔄 Automatic screen rotation with configurable duration
@@ -101,9 +98,8 @@ Example configuration:
 ```yaml
 temp_unit: C
 switch_duration: 30
-screen_list: "logo clock cpu storage ram temp fan ip qr hastatus"
+screen_list: "hastatus clock cpu storage ram temp fan ip"
 debug_logging: false
-show_credits: true
 display_rotation: "0"
 ```
 
@@ -129,7 +125,6 @@ Default: `30`
 Space-separated list of screens to display in rotation.
 
 Available screens:
-- `logo` - Argon ONE logo with decorative borders
 - `clock` - Date and time with 7-segment digits
 - `cpu` - CPU usage and temperature with progress bars
 - `ram` - Memory usage statistics with progress bar
@@ -137,12 +132,11 @@ Available screens:
 - `temp` - Large temperature display with status classification
 - `fan` - Fan RPM and PWM duty cycle (Raspberry Pi 5 native fan)
 - `ip` - Network IP address with connection status
-- `qr` - QR code for Home Assistant URL
 - `hastatus` - HA system status (updates, backups)
 
-Example: `"logo clock cpu ram fan qr hastatus"`
+Example: `"clock cpu ram fan hastatus"`
 
-Default: `"logo clock cpu storage ram temp fan ip"`
+Default: `"hastatus clock cpu storage ram temp ip"`
 
 ### Option: `debug_logging`
 
@@ -152,15 +146,6 @@ Enable detailed debug logging for troubleshooting.
 - **false** - Normal logging (default)
 
 Default: `false`
-
-### Option: `show_credits`
-
-Show credits splash screen on startup with GitHub QR code and version number.
-
-- **true** - Show credits screen once at startup (default)
-- **false** - Skip credits screen
-
-Default: `true`
 
 ### Option: `display_rotation`
 
@@ -176,7 +161,7 @@ Default: `0`
 `tools/preview.py` renders every screen with sample data to PNG files, so layout changes can be checked on a computer:
 
 ```bash
-pip install pillow qrcode luma.oled
+pip install pillow luma.oled
 python3 argon-oled-addon/tools/preview.py            # writes argon-oled-addon/preview/
 python3 argon-oled-addon/tools/preview.py --rotation 180
 ```

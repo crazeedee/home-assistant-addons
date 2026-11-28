@@ -15,7 +15,6 @@ from luma.core.interface.serial import i2c
 from luma.core.render import canvas
 from luma.oled.device import ssd1306
 from PIL import Image, ImageDraw, ImageFont
-import qrcode
 import requests
 
 # Import our modules
@@ -54,7 +53,7 @@ HA_API_URL = 'http://supervisor/core/api'
 class ArgonOLED:
     """Argon ONE OLED Display Manager"""
     
-    def __init__(self, screen_list, switch_duration=30, temp_unit='C', debug_logging=False, show_credits=True, version="1.0.0", rotation=0):
+    def __init__(self, screen_list, switch_duration=30, temp_unit='C', debug_logging=False, version="1.0.0", rotation=0):
         """Initialize the OLED display"""
         try:
             self.serial = i2c(port=I2C_BUS, address=I2C_ADDRESS)
@@ -70,9 +69,7 @@ class ArgonOLED:
         self.switch_duration = switch_duration
         self.temp_unit = temp_unit
         self.debug_logging = debug_logging
-        self.show_credits = show_credits
         self.version = version
-        self.credits_shown = False
         self.current_screen = 0
         self.last_switch = time.time()
         self.button_action = None  # For button press communication
@@ -137,42 +134,11 @@ class ArgonOLED:
         self.font_medium = fonts['medium']
         self.font_large = fonts['large']
         
-        # Load logo image
-        from PIL import Image
-        logo_image = None
-        logo_paths = [
-            '/data/logo.png',
-            '/data/logo.jpg',
-            '/data/logo.bmp',
-            '/config/argon_logo.png',
-            '/config/argon_logo.jpg',
-            '/logo.png',  # Default logo bundled with addon
-        ]
-        
-        for logo_path in logo_paths:
-            try:
-                if os.path.exists(logo_path):
-                    img = Image.open(logo_path)
-                    # Convert to monochrome
-                    img = img.convert('1')
-                    # Resize to fit screen (max 128x64)
-                    img.thumbnail((SCREEN_WIDTH, SCREEN_HEIGHT), Image.Resampling.LANCZOS)
-                    logo_image = img
-                    self.debug_log(f"Loaded logo image from: {logo_path}")
-                    break
-            except Exception as e:
-                self.debug_log(f"Could not load logo from {logo_path}: {e}")
-        
-        if not logo_image:
-            self.debug_log("No logo image could be loaded")
-            self.debug_log("Tip: Place logo.png in /data/ or /config/ directory")
-        
         # Initialize screen renderer
         self.renderer = ScreenRenderer(
             device=self.device,
             fonts=fonts,
-            temp_unit=temp_unit,
-            logo_image=logo_image
+            temp_unit=temp_unit
         )
     
     def _draw_title(self, draw, y, text):
@@ -323,12 +289,8 @@ class ArgonOLED:
             self.renderer.draw_fan(self.system_info)
         elif screen_name == "ip":
             self.renderer.draw_ip(self.supervisor_api)
-        elif screen_name == "qr":
-            self.renderer.draw_qr(self.supervisor_api)
         elif screen_name == "hastatus" or screen_name == "status":
             self.renderer.draw_ha_status(self.supervisor_api)
-        elif screen_name == "logo" or screen_name == "logo1v5":
-            self.renderer.draw_logo()
         else:
             # Handle unknown screen locally
             img = Image.new('1', (SCREEN_WIDTH, SCREEN_HEIGHT))
@@ -491,13 +453,6 @@ class ArgonOLED:
         self.debug_log(f"Switch duration: {self.switch_duration}s")
         self.debug_log(f"Temperature unit: {self.temp_unit}")
         
-        # Show credits splash screen if enabled
-        if self.show_credits and not self.credits_shown:
-            self.debug_log("Displaying credits splash screen")
-            self.renderer.draw_credits(version=self.version)
-            self.credits_shown = True
-            time.sleep(5)  # Show for 5 seconds
-        
         # Start button monitoring thread if GPIO is available
         if GPIO_AVAILABLE:
             button_thread = threading.Thread(target=self._button_monitor_supervised, daemon=True)
@@ -561,16 +516,28 @@ def rotation_to_luma(degrees):
     return 2 if degrees == 180 else 0
 
 
+DEFAULT_SCREENS = "hastatus clock cpu storage ram temp ip"
+REMOVED_SCREENS = {"logo", "logo1v5", "qr", "credits"}
+
+
+def parse_screen_list(value):
+    """Split the configured screen list and drop screens that no longer exist"""
+    screens = (value or "").split()
+    removed = [name for name in screens if name in REMOVED_SCREENS]
+    if removed:
+        print(f"Ignoring removed screen(s): {' '.join(removed)}")
+    screens = [name for name in screens if name not in REMOVED_SCREENS]
+    return screens or DEFAULT_SCREENS.split()
+
+
 def main():
     """Main entry point"""
     # Get configuration from environment variables
-    screen_list_str = os.environ.get('SCREEN_LIST', 'logo clock cpu storage ram temp fan ip')
-    screen_list = screen_list_str.split()
+    screen_list = parse_screen_list(os.environ.get('SCREEN_LIST', DEFAULT_SCREENS))
     
     switch_duration = int(os.environ.get('SWITCH_DURATION', '30'))
     temp_unit = os.environ.get('TEMP_UNIT', 'C')
     debug_logging = os.environ.get('DEBUG_LOGGING', 'false').lower() in ('true', '1', 'yes')
-    show_credits = os.environ.get('SHOW_CREDITS', 'true').lower() in ('true', '1', 'yes')
     rotation = os.environ.get('DISPLAY_ROTATION', '0')
     
     # Get version from environment (set by run.sh from config.yaml)
@@ -581,7 +548,7 @@ def main():
     signal.signal(signal.SIGTERM, lambda signum, frame: sys.exit(0))
 
     # Create and run the OLED display
-    oled = ArgonOLED(screen_list, switch_duration, temp_unit, debug_logging, show_credits, version, rotation)
+    oled = ArgonOLED(screen_list, switch_duration, temp_unit, debug_logging, version, rotation)
     oled.run()
 
 
